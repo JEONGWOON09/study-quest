@@ -365,9 +365,9 @@
   }
 
   // Add XP
-  function addXp(amount) {
+  function addXp(amount, silent = false) {
     state.xp += amount;
-    playChime();
+    if (!silent) playChime();
     
     if (state.xp >= state.maxXp) {
       state.xp -= state.maxXp;
@@ -375,7 +375,7 @@
       state.maxXp = Math.floor(state.maxXp * 1.35);
       triggerConfetti();
       showToast(`🎊 Level Up! Reached Lv.${state.level} [${TITLES[Math.min(state.level-1, TITLES.length-1)]}]!`);
-    } else {
+    } else if (!silent) {
       showToast(`🎉 Great job! Gained +${amount} XP!`);
     }
 
@@ -394,6 +394,7 @@
   let isRestMode = false;
   let timerInterval = null;
   let remainingSeconds = parseInt(studyMinInput.value) * 60;
+  let elapsedSeconds = 0; // 초 단위 경과 시간 추적
 
   function formatTime(sec) {
     const m = Math.floor(sec / 60).toString().padStart(2, '0');
@@ -419,29 +420,40 @@
 
     timerInterval = setInterval(() => {
       remainingSeconds--;
+      elapsedSeconds++;
       updateTimerDisplay();
+
+      // 60초(1분)마다 경험치 지급 처리
+      if (elapsedSeconds % 60 === 0) {
+        if (!isRestMode) {
+          // 집중 시간: 1분당 3 XP 및 오늘 공부 시간 1분 추가
+          state.todayMinutes += 1;
+          addXp(3, true);
+          showToast("⚡ Focus 1 min complete! +3 XP");
+        } else {
+          // 휴식 시간: 1분당 1 XP
+          addXp(1, true);
+          showToast("☕ Break 1 min complete! +1 XP");
+        }
+      }
 
       if (remainingSeconds <= 0) {
         clearInterval(timerInterval);
         isRunning = false;
+        elapsedSeconds = 0; // 초기화
 
         if (!isRestMode) {
-          // Study session completed
-          const studiedMin = parseInt(studyMinInput.value);
-          state.todayMinutes += studiedMin;
-          const earnedXp = Math.floor(studiedMin * 2); // 2 XP per minute
-          
-          addXp(earnedXp);
+          // 집중 세션 종료
           triggerConfetti();
-
-          // Switch to Rest Mode
           isRestMode = true;
           timerModeLbl.textContent = "☕ Break Session";
           timerCircle.style.borderColor = "var(--accent)";
           remainingSeconds = parseInt(restMinInput.value) * 60;
           startBtn.textContent = '▶ Start Break';
+          showToast("🎉 Focus session completed! Take a rest.");
+          playChime();
         } else {
-          // Rest session completed
+          // 휴식 세션 종료
           isRestMode = false;
           timerModeLbl.textContent = "Focus Session";
           timerCircle.style.borderColor = "var(--primary-light)";
@@ -459,6 +471,7 @@
     clearInterval(timerInterval);
     isRunning = false;
     isRestMode = false;
+    elapsedSeconds = 0;
     timerModeLbl.textContent = "Focus Session";
     timerCircle.style.borderColor = "var(--primary-light)";
     startBtn.textContent = '▶ Start';
