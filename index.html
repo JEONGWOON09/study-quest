@@ -1,953 +1,756 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Study Quest - Level Up Your Study Session</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-color: #f3f4f6;
-      --card-bg: #ffffff;
-      --text-main: #1f2937;
-      --text-sub: #6b7280;
-      --primary: #6366f1;
-      --primary-hover: #4f46e5;
-      --primary-light: #e0e7ff;
-      --accent: #10b981;
-      --border-color: #e5e7eb;
-      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-    }
+<!-- ================================
+     INVENTORY ADD-ON
+     구매한 아이템을 항상 표시
+================================= -->
 
-    [data-theme="dark"] {
-      --bg-color: #0f172a;
-      --card-bg: #1e293b;
-      --text-main: #f8fafc;
-      --text-sub: #94a3b8;
-      --primary: #818cf8;
-      --primary-hover: #6366f1;
-      --primary-light: rgba(99, 102, 241, 0.2);
-      --accent: #34d399;
-      --border-color: #334155;
-      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-    }
+<style>
+  /* Inventory */
+  .inventory-card {
+    margin-top: 20px;
+  }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; transition: background-color 0.3s, color 0.3s; }
-    body { background-color: var(--bg-color); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; padding: 24px 16px; }
-    
-    .app-container { max-width: 520px; width: 100%; display: flex; flex-direction: column; gap: 20px; position: relative; }
+  .inventory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
 
-    /* Header & Tools */
-    .app-header { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; }
-    .logo-title { font-size: 20px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; }
-    .header-actions { display: flex; gap: 8px; }
-    .icon-btn { background: var(--card-bg); border: 1px solid var(--border-color); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-main); font-size: 16px; box-shadow: var(--shadow); }
-    .icon-btn:hover { background: var(--primary-light); }
+  .inventory-title {
+    font-size: 16px;
+    font-weight: 800;
+  }
 
-    /* Cards */
-    .card { background: var(--card-bg); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+  .inventory-stats {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
 
-    .profile-card { display: flex; align-items: center; gap: 20px; }
-    .avatar-wrapper { position: relative; width: 90px; height: 90px; }
-    .avatar-bg { width: 100%; height: 100%; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; animation: float 3s ease-in-out infinite; user-select: none; }
-    .equipped-badge { position: absolute; bottom: -4px; right: -4px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 2px 6px; font-size: 14px; box-shadow: var(--shadow); }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    
-    .stats-info { flex: 1; }
-    .stats-header-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-    .level-badge { display: inline-block; background: var(--primary); color: white; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 13px; }
-    .points-badge { display: inline-block; background: #f59e0b; color: white; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 13px; }
-    .user-title { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
-    .char-trait-desc { font-size: 11px; color: var(--primary); font-weight: 600; margin-bottom: 8px; }
-    
-    .exp-container { display: flex; flex-direction: column; gap: 4px; }
-    .exp-label-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-sub); }
-    .exp-bar-bg { background: var(--bg-color); height: 14px; border-radius: 10px; overflow: hidden; position: relative; }
-    .exp-bar-fill { background: linear-gradient(90deg, #818cf8, #4f46e5); height: 100%; width: 0%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 10px; }
+  .inventory-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
 
-    .dash-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-color); text-align: center; }
-    .metric-box { background: var(--bg-color); padding: 12px; border-radius: 14px; }
-    .metric-val { font-size: 20px; font-weight: 800; color: var(--primary); }
-    .metric-lbl { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .inventory-item {
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
 
-    /* Timer Card */
-    .timer-header { text-align: center; font-size: 14px; font-weight: 700; color: var(--text-sub); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
-    .timer-display-container { display: flex; justify-content: center; align-items: center; margin: 20px 0; }
-    .timer-circle { width: 220px; height: 220px; border-radius: 50%; border: 8px solid var(--primary-light); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; box-shadow: inset 0 0 15px rgba(0,0,0,0.03); }
-    .timer-time { font-size: 48px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
-    .timer-mode-lbl { font-size: 13px; font-weight: 600; color: var(--text-sub); margin-top: 4px; }
+  .inventory-item.equipped {
+    border: 2px solid var(--primary);
+    background: var(--primary-light);
+  }
 
-    .timer-controls { display: flex; gap: 12px; justify-content: center; margin-bottom: 20px; }
-    .btn { border: none; padding: 12px 28px; border-radius: 14px; font-weight: 700; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; }
-    .btn:active { transform: scale(0.96); }
-    .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35); }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-secondary { background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); }
-    .btn-secondary:hover { background: var(--border-color); }
+  .inventory-item-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-    .timer-settings { background: var(--bg-color); padding: 14px 18px; border-radius: 14px; display: flex; justify-content: space-around; align-items: center; font-size: 13px; color: var(--text-sub); font-weight: 600; }
-    .setting-group { display: flex; align-items: center; gap: 8px; }
-    .setting-group input { width: 54px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); text-align: center; font-weight: 700; }
+  .inventory-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+  }
 
-    /* Todo List */
-    .todo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .todo-title { font-size: 16px; font-weight: 800; }
-    .todo-input-form { display: flex; gap: 8px; margin-bottom: 14px; }
-    .todo-input-form input { flex: 1; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); outline: none; font-size: 14px; }
-    .todo-input-form input:focus { border-color: var(--primary); }
-    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .todo-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-color); border-radius: 12px; transition: all 0.2s ease; }
-    .todo-item-left { display: flex; align-items: center; gap: 12px; }
-    .custom-checkbox { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--text-sub); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; color: white; transition: all 0.2s; }
-    .todo-item.done .custom-checkbox { background: var(--accent); border-color: var(--accent); }
-    .todo-item.done span { text-decoration: line-through; color: var(--text-sub); }
-    .del-btn { background: none; border: none; color: var(--text-sub); cursor: pointer; font-size: 14px; padding: 4px; }
-    .del-btn:hover { color: #ef4444; }
+  .inventory-name {
+    font-size: 13px;
+    font-weight: 800;
+  }
 
-    /* Modal Styling */
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
-    .modal-overlay.open { opacity: 1; pointer-events: auto; }
-    .modal-card { background: var(--card-bg); border-radius: 20px; padding: 24px; width: 90%; max-width: 460px; box-shadow: var(--shadow); border: 1px solid var(--border-color); max-height: 85vh; overflow-y: auto; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
-    .modal-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
-    .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-sub); }
-    
-    /* Character Selection Grid (Initial Choice Modal) */
-    .char-selection-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-    .char-select-card { background: var(--bg-color); border: 2px solid var(--border-color); border-radius: 14px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
-    .char-select-card:hover { border-color: var(--primary); transform: translateY(-2px); }
-    .char-select-card.selected { border-color: var(--primary); background: var(--primary-light); }
-    .char-icon { font-size: 36px; margin-bottom: 6px; }
-    .char-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-    .char-desc { font-size: 11px; color: var(--text-sub); }
+  .inventory-count {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
 
-    .shop-item-list { display: flex; flex-direction: column; gap: 12px; }
-    .shop-item { display: flex; align-items: center; justify-content: space-between; background: var(--bg-color); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border-color); }
-    .shop-item-left { display: flex; align-items: center; gap: 12px; }
-    .shop-item-icon { font-size: 28px; width: 42px; height: 42px; background: var(--card-bg); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-    .shop-item-details { display: flex; flex-direction: column; }
-    .shop-item-name { font-weight: 700; font-size: 14px; }
-    .shop-item-cost { font-size: 12px; color: #f59e0b; font-weight: 700; margin-top: 2px; }
-    .shop-item-desc { font-size: 11px; color: var(--text-sub); }
-    .item-btn { padding: 6px 14px; border-radius: 10px; font-weight: 700; font-size: 12px; border: none; cursor: pointer; }
-    .item-btn.buy { background: var(--primary); color: white; }
-    .item-btn.equip { background: var(--accent); color: white; }
-    .item-btn.unequip { background: var(--text-sub); color: white; }
-    .item-btn:disabled { background: var(--border-color); color: var(--text-sub); cursor: not-allowed; }
+  .inventory-bonus {
+    font-size: 11px;
+    color: var(--primary);
+    font-weight: 700;
+  }
 
-    /* Leaderboard Styles */
-    .rank-list { display: flex; flex-direction: column; gap: 10px; }
-    .rank-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-color); border-radius: 12px; border: 1px solid var(--border-color); }
-    .rank-item.is-me { border-color: var(--primary); background: var(--primary-light); }
-    .rank-left { display: flex; align-items: center; gap: 10px; }
-    .rank-num { font-weight: 800; font-size: 14px; width: 24px; text-align: center; }
-    .rank-avatar { font-size: 22px; }
-    .rank-info { display: flex; flex-direction: column; }
-    .rank-name { font-weight: 700; font-size: 14px; }
-    .rank-sub { font-size: 11px; color: var(--text-sub); }
+  .inventory-equip-btn {
+    width: 100%;
+    border: none;
+    border-radius: 9px;
+    padding: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--primary);
+    color: white;
+  }
 
-    /* Battle Arena Styles */
-    .battle-arena { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 16px; background: var(--bg-color); border-radius: 16px; }
-    .fighter-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .fighter-icon { font-size: 44px; position: relative; }
-    .fighter-hp-bar { width: 70px; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-top: 4px; }
-    .fighter-hp-fill { height: 100%; background: #ef4444; width: 100%; transition: width 0.3s ease; }
-    .vs-badge { font-weight: 900; color: #ef4444; font-size: 20px; font-style: italic; }
-    .battle-log { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; height: 120px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
-    .log-line { margin: 2px 0; }
-    .log-line.me { color: var(--primary); font-weight: 600; }
-    .log-line.enemy { color: #ef4444; font-weight: 600; }
-    .log-line.win { color: var(--accent); font-weight: 800; font-size: 13px; }
+  .inventory-equip-btn.equipped {
+    background: var(--accent);
+  }
 
-    /* Floating Toast */
-    .toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 300; pointer-events: none; }
-    .toast { background: rgba(16, 185, 129, 0.95); backdrop-filter: blur(8px); color: white; padding: 14px 28px; border-radius: 30px; font-weight: 700; font-size: 15px; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3); opacity: 0; transform: translateY(20px); transition: all 0.3s ease; }
-    .toast.show { opacity: 1; transform: translateY(0); }
+  .inventory-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 20px;
+    color: var(--text-sub);
+    font-size: 13px;
+    background: var(--bg-color);
+    border-radius: 12px;
+  }
 
-    #confettiCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99; }
-  </style>
-</head>
-<body>
+  /* Total character stats */
+  .inventory-total-stats {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
 
-<canvas id="confettiCanvas"></canvas>
+  .inventory-total-stat {
+    background: var(--bg-color);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
 
-<div class="app-container">
-  <!-- Top Navigation Bar -->
-  <header class="app-header">
-    <div class="logo-title">⚡ Study Quest</div>
-    <div class="header-actions">
-      <button class="icon-btn" id="rankBtn" title="Leaderboard">🏆</button>
-      <button class="icon-btn" id="battleBtn" title="Item Battle">⚔️</button>
-      <button class="icon-btn" id="shopBtn" title="Item Shop">🛒</button>
-      <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound">🔊</button>
-      <button class="icon-btn" id="themeToggleBtn" title="Toggle Theme">🌙</button>
-      <button class="icon-btn" id="resetDataBtn" title="Reset Data">🔄</button>
-    </div>
-  </header>
+  .inventory-total-stat strong {
+    display: block;
+    font-size: 18px;
+    color: var(--primary);
+  }
 
-  <!-- Dashboard Card -->
-  <section class="card">
-    <div class="profile-card">
-      <div class="avatar-wrapper">
-        <div class="avatar-bg" id="avatarDisplay">👑</div>
-        <div class="equipped-badge" id="equippedBadge" style="display: none;"></div>
-      </div>
-      <div class="stats-info">
-        <div class="stats-header-row">
-          <span class="level-badge" id="levelBadge">Lv. 1</span>
-          <span class="points-badge" id="pointsBadge">🪙 0 Pts</span>
-        </div>
-        <div class="user-title" id="userTitle">Novice Learner</div>
-        <div class="char-trait-desc" id="charTraitDesc">👑 왕의 위엄 (HP +40, 방어력 +5)</div>
-        <div class="exp-container">
-          <div class="exp-label-row">
-            <span>EXP</span>
-            <span><strong id="xpText">0</strong> / <span id="maxXpText">100</span> XP</span>
-          </div>
-          <div class="exp-bar-bg">
-            <div class="exp-bar-fill" id="expFill"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="dash-metrics">
-      <div class="metric-box">
-        <div class="metric-val" id="todayTimeText">0m</div>
-        <div class="metric-lbl">Study Time Today</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-val" id="streakText">1 Day🔥</div>
-        <div class="metric-lbl">Focus Streak</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Timer Card -->
-  <section class="card">
-    <div class="timer-header" id="timerHeader">FOCUS TIMER</div>
-    <div class="timer-display-container">
-      <div class="timer-circle" id="timerCircle">
-        <div class="timer-time" id="timeDisplay">25:00</div>
-        <div class="timer-mode-lbl" id="timerModeLbl">Focus Session</div>
-      </div>
-    </div>
-
-    <div class="timer-controls">
-      <button class="btn btn-primary" id="startBtn">▶ Start</button>
-      <button class="btn btn-secondary" id="resetBtn">↺ Reset</button>
-    </div>
-
-    <div class="timer-settings">
-      <div class="setting-group">
-        <label for="studyMinInput">Focus</label>
-        <input type="number" id="studyMinInput" value="25" min="1" max="180"> min
-      </div>
-      <div class="setting-group">
-        <label for="restMinInput">Break</label>
-        <input type="number" id="restMinInput" value="5" min="1" max="60"> min
-      </div>
-    </div>
-  </section>
-
-  <!-- Todo List Card -->
-  <section class="card">
-    <div class="todo-header">
-      <span class="todo-title">🎯 Quests & Daily Goals</span>
-    </div>
-    <form class="todo-input-form" id="todoForm">
-      <input type="text" id="todoInput" placeholder="Enter a goal (e.g. Solve 5 Math problems)">
-      <button type="submit" class="btn btn-primary" style="padding: 12px 20px;">+ Add</button>
-    </form>
-    <ul class="todo-list" id="todoList"></ul>
-  </section>
-</div>
-
-<!-- Initial Character Selection Modal -->
-<div class="modal-overlay" id="initCharModal">
-  <div class="modal-card">
-    <div class="modal-header">
-      <div class="modal-title">⚔️ Choose Your Hero</div>
-    </div>
-    <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 8px;">
-      캐릭터를 선택해 주세요. <b>한 번 고른 캐릭터는 추후 변경할 수 없습니다!</b>
-    </p>
-    <div class="char-selection-grid" id="initCharGrid"></div>
-    <button class="btn btn-primary" id="confirmCharBtn" style="width: 100%; margin-top: 16px;" disabled>시작하기</button>
-  </div>
-</div>
-
-<!-- Item Shop Modal -->
-<div class="modal-overlay" id="shopModal">
-  <div class="modal-card">
-    <div class="modal-header">
-      <div class="modal-title">🛒 Equipment Shop</div>
-      <button class="close-btn" id="closeShopBtn">✕</button>
-    </div>
-    <div class="shop-item-list" id="shopItemList"></div>
-  </div>
-</div>
-
-<!-- Leaderboard Modal -->
-<div class="modal-overlay" id="rankModal">
-  <div class="modal-card">
-    <div class="modal-header">
-      <div class="modal-title">🏆 User Leaderboard</div>
-      <button class="close-btn" id="closeRankBtn">✕</button>
-    </div>
-    <div class="rank-list" id="rankList"></div>
-  </div>
-</div>
-
-<!-- Battle Modal -->
-<div class="modal-overlay" id="battleModal">
-  <div class="modal-card">
-    <div class="modal-header">
-      <div class="modal-title">⚔️ Item Battle Arena</div>
-      <button class="close-btn" id="closeBattleBtn">✕</button>
-    </div>
-    
-    <div class="battle-arena">
-      <div class="fighter-box">
-        <div class="fighter-icon" id="myFighterIcon">👑</div>
-        <div style="font-size:12px; font-weight:700;">You</div>
-        <div class="fighter-hp-bar"><div class="fighter-hp-fill" id="myHpFill"></div></div>
-      </div>
-      <div class="vs-badge">VS</div>
-      <div class="fighter-box">
-        <div class="fighter-icon" id="enemyFighterIcon">🤖</div>
-        <div style="font-size:12px; font-weight:700;" id="enemyFighterName">Rival</div>
-        <div class="fighter-hp-bar"><div class="fighter-hp-fill" id="enemyHpFill"></div></div>
-      </div>
-    </div>
-
-    <div style="margin-bottom: 12px;">
-      <label style="font-size: 13px; font-weight: 700; color: var(--text-sub);">Select Target Rival:</label>
-      <select id="rivalSelect" style="width: 100%; padding: 8px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-weight: 700; margin-top: 4px;"></select>
-    </div>
-
-    <div class="battle-log" id="battleLog">
-      <div class="log-line">⚔️ Select a rival and start the battle!</div>
-    </div>
-
-    <button class="btn btn-primary" id="startBattleBtn" style="width: 100%; margin-top: 14px;">⚔️ Start Battle!</button>
-  </div>
-</div>
-
-<!-- Toast element -->
-<div class="toast-container">
-  <div class="toast" id="toast"></div>
-</div>
+  .inventory-total-stat span {
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+</style>
 
 <script>
-  // Expanded Character Preset & Traits
-  const CHARACTERS = {
-    king: { avatar: "👑", name: "King", trait: "왕의 위엄 (HP +40, 방어 +5)", atk: 0, def: 5, hp: 40, heal: 0, crit: 0, lifesteal: 0 },
-    princess: { avatar: "👸", name: "Princess", trait: "치유의 미소 (턴당 HP +3)", atk: 0, def: 0, hp: 0, heal: 3, crit: 0, lifesteal: 0 },
-    prince: { avatar: "🤴", name: "Prince", trait: "기사의 검술 (공격 +10, 방어 +3)", atk: 10, def: 3, hp: 0, heal: 0, crit: 0, lifesteal: 0 },
-    witcher: { avatar: "🐺", name: "Witcher", trait: "변이체 감각 (크리티컬 30%)", atk: 5, def: 0, hp: 0, heal: 0, crit: 0.3, lifesteal: 0 },
-    knight: { avatar: "🛡️", name: "Knight", trait: "철벽 방어 (방어 +15, HP +20)", atk: 0, def: 15, hp: 20, heal: 0, crit: 0, lifesteal: 0 },
-    dark_knight: { avatar: "🦇", name: "Dark Knight", trait: "흡혈의 일격 (피해 20% 흡혈)", atk: 8, def: 0, hp: 0, heal: 0, crit: 0, lifesteal: 0.2 },
-    iron_man: { avatar: "🦾", name: "Iron Man", trait: "아크 리액터 (공격 +15, HP +30)", atk: 15, def: 0, hp: 30, heal: 0, crit: 0, lifesteal: 0 },
-    soldier: { avatar: "🎖️", name: "Soldier", trait: "전투 훈련 (공격 +8, 방어 +8)", atk: 8, def: 8, hp: 0, heal: 0, crit: 0, lifesteal: 0 }
-  };
+(function () {
 
-  const SHOP_ITEMS = [
-    { id: "dagger", name: "귀여운 단검", icon: "🗡️", cost: 10, atk: 15, def: 0, hp: 0, desc: "공격력 +15" },
-    { id: "wizard_hat", name: "마법사의 모자", icon: "🧙‍♂️", cost: 20, atk: 10, def: 0, hp: 20, desc: "공격력 +10, HP +20" },
-    { id: "wizard_cape", name: "마법사의 망토", icon: "🧥", cost: 20, atk: 0, def: 5, hp: 40, desc: "방어력 +5, HP +40" },
-    { id: "knight_armor", name: "기사의 갑옷", icon: "🛡️", cost: 20, atk: 0, def: 15, hp: 30, desc: "방어력 +15, HP +30" }
+  /* =========================================
+     ITEM DATABASE
+  ========================================= */
+
+  const INVENTORY_ITEMS = [
+    {
+      id: "dagger",
+      name: "단검",
+      icon: "🗡️",
+      cost: 10,
+      attack: 10,
+      hp: 0
+    },
+
+    {
+      id: "axe",
+      name: "도끼",
+      icon: "🪓",
+      cost: 15,
+      attack: 15,
+      hp: 0
+    },
+
+    {
+      id: "wizardHammer",
+      name: "마법사의 망치",
+      icon: "🔨",
+      cost: 20,
+      attack: 20,
+      hp: 0
+    },
+
+    {
+      id: "archmageStamp",
+      name: "대마법사의 스탬프",
+      icon: "✨",
+      cost: 30,
+      attack: 30,
+      hp: 0
+    },
+
+    {
+      id: "knightArmor",
+      name: "기사의 갑옷",
+      icon: "🛡️",
+      cost: 20,
+      attack: 0,
+      hp: 20
+    },
+
+    {
+      id: "kingArmor",
+      name: "왕의 갑옷",
+      icon: "👑",
+      cost: 30,
+      attack: 0,
+      hp: 30
+    },
+
+    {
+      id: "paladinArmor",
+      name: "성기사의 갑옷",
+      icon: "⚜️",
+      cost: 50,
+      attack: 0,
+      hp: 50
+    }
   ];
 
-  const RIVAL_BOTS = [
-    { name: "Focus Master", avatar: "🦁", level: 12, item: "knight_armor", charKey: "knight" },
-    { name: "Study Demon", avatar: "😈", level: 10, item: "dagger", charKey: "dark_knight" },
-    { name: "Ace Student", avatar: "🦊", level: 8, item: "wizard_hat", charKey: "iron_man" },
-    { name: "Coffee Lover", avatar: "☕", level: 6, item: "wizard_cape", charKey: "princess" },
-    { name: "Lazy Sloth", avatar: "🦥", level: 3, item: null, charKey: "soldier" }
-  ];
 
-  const TITLES = [
-    "Novice Learner", "Focus Initiate", "Dedicated Scholar", "Knowledge Seeker", 
-    "Passion Wizard", "Flame Scholar", "Architect of Learning", "Legendary Achiever", "Transcendent Master"
-  ];
+  /* =========================================
+     INVENTORY DATA
+  ========================================= */
 
-  // Initial State
-  let state = {
-    level: 1,
-    xp: 0,
-    maxXp: 100,
-    points: 0,
-    todayMinutes: 0,
-    streak: 1,
-    lastStudyDate: new Date().toDateString(),
-    character: null, // Null means character not selected yet
-    darkMode: false,
-    soundEnabled: true,
-    inventory: [],
-    equippedItem: null,
-    todos: [
-      { id: 1, text: "Complete 30 minutes of study", done: false },
-      { id: 2, text: "Review key concepts", done: false }
-    ]
-  };
+  function getInventory() {
 
-  // Audio Synthesizer
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  function playChime() {
-    if (!state.soundEnabled) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    let inventory =
+      JSON.parse(localStorage.getItem("studyQuestInventory"));
 
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(523.25, now);
-    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.15);
-    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.3);
-    osc.frequency.exponentialRampToValueAtTime(1046.50, now + 0.45);
-
-    gain.gain.setValueAtTime(0.3, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.8);
-  }
-
-  // Load Saved State
-  const saved = localStorage.getItem('study_quest_data');
-  if (saved) {
-    try { state = { ...state, ...JSON.parse(saved) }; } catch(e) { console.error(e); }
-  }
-
-  function saveState() {
-    localStorage.setItem('study_quest_data', JSON.stringify(state));
-  }
-
-  // DOM Elements
-  const themeToggleBtn = document.getElementById('themeToggleBtn');
-  const soundToggleBtn = document.getElementById('soundToggleBtn');
-  const resetDataBtn = document.getElementById('resetDataBtn');
-  const shopBtn = document.getElementById('shopBtn');
-  const rankBtn = document.getElementById('rankBtn');
-  const battleBtn = document.getElementById('battleBtn');
-
-  const shopModal = document.getElementById('shopModal');
-  const rankModal = document.getElementById('rankModal');
-  const battleModal = document.getElementById('battleModal');
-  const initCharModal = document.getElementById('initCharModal');
-
-  const avatarDisplay = document.getElementById('avatarDisplay');
-  const equippedBadge = document.getElementById('equippedBadge');
-  const levelBadge = document.getElementById('levelBadge');
-  const pointsBadge = document.getElementById('pointsBadge');
-  const userTitle = document.getElementById('userTitle');
-  const charTraitDesc = document.getElementById('charTraitDesc');
-  const xpText = document.getElementById('xpText');
-  const maxXpText = document.getElementById('maxXpText');
-  const expFill = document.getElementById('expFill');
-  const todayTimeText = document.getElementById('todayTimeText');
-  const streakText = document.getElementById('streakText');
-
-  const timerCircle = document.getElementById('timerCircle');
-  const timeDisplay = document.getElementById('timeDisplay');
-  const timerModeLbl = document.getElementById('timerModeLbl');
-  const startBtn = document.getElementById('startBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const studyMinInput = document.getElementById('studyMinInput');
-  const restMinInput = document.getElementById('restMinInput');
-
-  const todoForm = document.getElementById('todoForm');
-  const todoInput = document.getElementById('todoInput');
-  const todoList = document.getElementById('todoList');
-  const toast = document.getElementById('toast');
-
-  // Character Choice Modal Logic
-  let tempSelectedChar = null;
-  function checkInitialCharChoice() {
-    if (!state.character) {
-      initCharModal.classList.add('open');
-      const grid = document.getElementById('initCharGrid');
-      grid.innerHTML = '';
-      
-      Object.keys(CHARACTERS).forEach(key => {
-        const c = CHARACTERS[key];
-        const card = document.createElement('div');
-        card.className = 'char-select-card';
-        card.innerHTML = `
-          <div class="char-icon">${c.avatar}</div>
-          <div class="char-name">${c.name}</div>
-          <div class="char-desc">${c.trait}</div>
-        `;
-        card.onclick = () => {
-          document.querySelectorAll('.char-select-card').forEach(el => el.classList.remove('selected'));
-          card.classList.add('selected');
-          tempSelectedChar = key;
-          document.getElementById('confirmCharBtn').disabled = false;
-        };
-        grid.appendChild(card);
-      });
-    }
-  }
-
-  document.getElementById('confirmCharBtn').addEventListener('click', () => {
-    if (tempSelectedChar) {
-      state.character = tempSelectedChar;
-      saveState();
-      initCharModal.classList.remove('open');
-      updateUI();
-      showToast(`✨ ${CHARACTERS[state.character].name} 캐릭터가 선택되었습니다!`);
-    }
-  });
-
-  // Update Main UI
-  function updateUI() {
-    document.body.setAttribute('data-theme', state.darkMode ? 'dark' : 'light');
-    themeToggleBtn.textContent = state.darkMode ? '☀️' : '🌙';
-    soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
-
-    if (state.character) {
-      const curChar = CHARACTERS[state.character] || CHARACTERS.king;
-      avatarDisplay.textContent = curChar.avatar;
-      charTraitDesc.textContent = `${curChar.avatar} ${curChar.trait}`;
+    if (!inventory) {
+      inventory = {};
+      localStorage.setItem(
+        "studyQuestInventory",
+        JSON.stringify(inventory)
+      );
     }
 
-    if (state.equippedItem) {
-      const item = SHOP_ITEMS.find(i => i.id === state.equippedItem);
-      if (item) {
-        equippedBadge.textContent = item.icon;
-        equippedBadge.style.display = 'block';
-      } else { equippedBadge.style.display = 'none'; }
-    } else { equippedBadge.style.display = 'none'; }
-
-    levelBadge.textContent = `Lv. ${state.level}`;
-    pointsBadge.textContent = `🪙 ${state.points} Pts`;
-    const titleIdx = Math.min(state.level - 1, TITLES.length - 1);
-    userTitle.textContent = TITLES[titleIdx];
-    xpText.textContent = state.xp;
-    maxXpText.textContent = state.maxXp;
-    expFill.style.width = `${Math.min(100, (state.xp / state.maxXp) * 100)}%`;
-
-    todayTimeText.textContent = `${state.todayMinutes}m`;
-    streakText.textContent = `${state.streak} Day${state.streak > 1 ? 's' : ''}🔥`;
-
-    renderTodos();
-    renderShopItems();
+    return inventory;
   }
 
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3200);
+
+  function saveInventory(inventory) {
+
+    localStorage.setItem(
+      "studyQuestInventory",
+      JSON.stringify(inventory)
+    );
+
   }
 
-  function addXp(amount, silent = false) {
-    state.xp += amount;
-    if (!silent) playChime();
-    
-    if (state.xp >= state.maxXp) {
-      state.xp -= state.maxXp;
-      state.level += 1;
-      let ptsGained = state.level > 10 ? 10 : 5;
-      state.points += ptsGained;
-      state.maxXp = Math.floor(state.maxXp * 1.35);
-      triggerConfetti();
-      showToast(`🎊 Level Up! Reached Lv.${state.level}! Gained +${ptsGained} Points! 🪙`);
-    } else if (!silent) {
-      showToast(`🎉 Great job! Gained +${amount} XP!`);
-    }
-    saveState();
-    updateUI();
-  }
 
-  // Shop Functions
-  function renderShopItems() {
-    const list = document.getElementById('shopItemList');
-    list.innerHTML = '';
-    SHOP_ITEMS.forEach(item => {
-      const isOwned = state.inventory.includes(item.id);
-      const isEquipped = state.equippedItem === item.id;
-      const itemEl = document.createElement('div');
-      itemEl.className = 'shop-item';
+  /* =========================================
+     EQUIPPED ITEMS
+  ========================================= */
 
-      let actionBtnHtml = '';
-      if (!isOwned) {
-        const canAfford = state.points >= item.cost;
-        actionBtnHtml = `<button class="item-btn buy" ${!canAfford ? 'disabled' : ''} onclick="buyItem('${item.id}')">${item.cost} Pts 구매</button>`;
-      } else if (isEquipped) {
-        actionBtnHtml = `<button class="item-btn unequip" onclick="unequipItem()">착용 해제</button>`;
-      } else {
-        actionBtnHtml = `<button class="item-btn equip" onclick="equipItem('${item.id}')">착용 하기</button>`;
-      }
+  function getEquippedItems() {
 
-      itemEl.innerHTML = `
-        <div class="shop-item-left">
-          <div class="shop-item-icon">${item.icon}</div>
-          <div class="shop-item-details">
-            <span class="shop-item-name">${item.name}</span>
-            <span class="shop-item-cost">🪙 ${item.cost} Pts</span>
-            <span class="shop-item-desc">${item.desc}</span>
-          </div>
-        </div>
-        ${actionBtnHtml}
-      `;
-      list.appendChild(itemEl);
-    });
-  }
+    let equipped =
+      JSON.parse(localStorage.getItem("studyQuestEquipped"));
 
-  window.buyItem = function(itemId) {
-    const item = SHOP_ITEMS.find(i => i.id === itemId);
-    if (!item) return;
-    if (state.points >= item.cost) {
-      state.points -= item.cost;
-      state.inventory.push(itemId);
-      state.equippedItem = itemId;
-      saveState();
-      updateUI();
-      showToast(`✨ ${item.name}을(를) 구매하여 착용했습니다!`);
-      playChime();
-    }
-  };
+    if (!Array.isArray(equipped)) {
 
-  window.equipItem = function(itemId) {
-    state.equippedItem = itemId;
-    saveState();
-    updateUI();
-    showToast(`⚔️ 아이템을 착용했습니다.`);
-  };
+      equipped = [];
 
-  window.unequipItem = function() {
-    state.equippedItem = null;
-    saveState();
-    updateUI();
-    showToast(`🛡️ 아이템 착용을 해제했습니다.`);
-  };
+      localStorage.setItem(
+        "studyQuestEquipped",
+        JSON.stringify(equipped)
+      );
 
-  // Leaderboard System
-  function renderLeaderboard() {
-    const rankList = document.getElementById('rankList');
-    rankList.innerHTML = '';
-    const myChar = CHARACTERS[state.character || 'king'];
-    
-    const users = [
-      { name: "You (Player)", avatar: myChar.avatar, level: state.level, points: state.points, isMe: true },
-      ...RIVAL_BOTS.map(b => ({ ...b, points: b.level * 8, isMe: false }))
-    ];
-
-    users.sort((a, b) => b.level !== a.level ? b.level - a.level : b.points - a.points);
-
-    users.forEach((u, idx) => {
-      const item = document.createElement('div');
-      item.className = `rank-item ${u.isMe ? 'is-me' : ''}`;
-      item.innerHTML = `
-        <div class="rank-left">
-          <span class="rank-num">${idx + 1}</span>
-          <span class="rank-avatar">${u.avatar}</span>
-          <div class="rank-info">
-            <span class="rank-name">${u.name}</span>
-            <span class="rank-sub">Lv. ${u.level} • 🪙 ${u.points} Pts</span>
-          </div>
-        </div>
-        <span style="font-size:12px; font-weight:700;">${idx === 0 ? '👑 1st' : ''}</span>
-      `;
-      rankList.appendChild(item);
-    });
-  }
-
-  // Battle Arena System
-  function populateRivals() {
-    const select = document.getElementById('rivalSelect');
-    select.innerHTML = '';
-    RIVAL_BOTS.forEach((bot, idx) => {
-      const opt = document.createElement('option');
-      opt.value = idx;
-      opt.textContent = `${bot.avatar} ${bot.name} (Lv.${bot.level})`;
-      select.appendChild(opt);
-    });
-    updateBattleFighters();
-  }
-
-  function updateBattleFighters() {
-    const idx = document.getElementById('rivalSelect').value || 0;
-    const bot = RIVAL_BOTS[idx];
-    const myChar = CHARACTERS[state.character || 'king'];
-    document.getElementById('myFighterIcon').textContent = myChar.avatar;
-    document.getElementById('enemyFighterIcon').textContent = bot.avatar;
-    document.getElementById('enemyFighterName').textContent = bot.name;
-    document.getElementById('myHpFill').style.width = '100%';
-    document.getElementById('enemyHpFill').style.width = '100%';
-  }
-
-  document.getElementById('rivalSelect').addEventListener('change', updateBattleFighters);
-
-  document.getElementById('startBattleBtn').addEventListener('click', () => {
-    const log = document.getElementById('battleLog');
-    const startBtn = document.getElementById('startBattleBtn');
-    log.innerHTML = '';
-    startBtn.disabled = true;
-
-    const botIdx = document.getElementById('rivalSelect').value;
-    const bot = RIVAL_BOTS[botIdx];
-    const myChar = CHARACTERS[state.character || 'king'];
-    const enemyChar = CHARACTERS[bot.charKey] || CHARACTERS.soldier;
-    
-    // Base Stats + Passives
-    let myAtk = 10 + (state.level * 2) + myChar.atk;
-    let myDef = 2 + state.level + myChar.def;
-    let myHp = 100 + (state.level * 10) + myChar.hp;
-    
-    if (state.equippedItem) {
-      const item = SHOP_ITEMS.find(i => i.id === state.equippedItem);
-      if (item) {
-        myAtk += item.atk;
-        myDef += item.def;
-        myHp += item.hp;
-      }
     }
 
-    let enemyAtk = 8 + (bot.level * 2) + enemyChar.atk;
-    let enemyDef = 1 + bot.level + enemyChar.def;
-    let enemyHp = 90 + (bot.level * 10) + enemyChar.hp;
+    return equipped;
+  }
 
-    if (bot.item) {
-      const bItem = SHOP_ITEMS.find(i => i.id === bot.item);
-      if (bItem) {
-        enemyAtk += bItem.atk;
-        enemyDef += bItem.def;
-        enemyHp += bItem.hp;
-      }
-    }
 
-    const maxMyHp = myHp;
-    const maxEnemyHp = enemyHp;
+  function saveEquippedItems(equipped) {
 
-    let turn = 1;
-    const battleInterval = setInterval(() => {
-      if (myHp <= 0 || enemyHp <= 0) {
-        clearInterval(battleInterval);
-        startBtn.disabled = false;
-        
-        if (myHp > 0) {
-          log.innerHTML += `<div class="log-line win">🎉 WIN! You defeated ${bot.name}! (+20 XP, +5 Pts)</div>`;
-          addXp(20, true);
-          state.points += 5;
-          saveState();
-          updateUI();
-          triggerConfetti();
-        } else {
-          log.innerHTML += `<div class="log-line enemy">💀 DEFEAT! You were defeated by ${bot.name}...</div>`;
-        }
-        log.scrollTop = log.scrollHeight;
-        return;
-      }
+    localStorage.setItem(
+      "studyQuestEquipped",
+      JSON.stringify(equipped)
+    );
 
-      if (turn % 2 !== 0) {
-        if (myChar.heal > 0) {
-          myHp = Math.min(maxMyHp, myHp + myChar.heal);
-          log.innerHTML += `<div class="log-line me">✨ Princess Passive: Recovered +${myChar.heal} HP!</div>`;
-        }
+  }
 
-        let isCrit = Math.random() < myChar.crit;
-        let dmgMult = isCrit ? 1.3 : 1.0;
-        let baseDmg = Math.max(3, Math.floor((myAtk - enemyDef) * dmgMult + (Math.random() * 4)));
-        enemyHp = Math.max(0, enemyHp - baseDmg);
 
-        let critMsg = isCrit ? "💥 CRITICAL! " : "";
-        log.innerHTML += `<div class="log-line me">⚔️ Turn ${turn}: ${critMsg}Dealt ${baseDmg} dmg to ${bot.name}!</div>`;
+  /* =========================================
+     EQUIP / UNEQUIP
+  ========================================= */
 
-        if (myChar.lifesteal > 0 && baseDmg > 0) {
-          let stealHp = Math.floor(baseDmg * myChar.lifesteal);
-          myHp = Math.min(maxMyHp, myHp + stealHp);
-          log.innerHTML += `<div class="log-line me">🦇 Dark Knight Passive: Stole ${stealHp} HP!</div>`;
-        }
+  function toggleInventoryItem(itemId) {
 
-        document.getElementById('enemyHpFill').style.width = `${(enemyHp / maxEnemyHp) * 100}%`;
-        document.getElementById('myHpFill').style.width = `${(myHp / maxMyHp) * 100}%`;
-      } else {
-        if (enemyChar.heal > 0) {
-          enemyHp = Math.min(maxEnemyHp, enemyHp + enemyChar.heal);
-        }
+    const inventory = getInventory();
 
-        let baseDmg = Math.max(3, enemyAtk - myDef + Math.floor(Math.random() * 4));
-        myHp = Math.max(0, myHp - baseDmg);
+    if (!inventory[itemId] || inventory[itemId] <= 0) {
 
-        log.innerHTML += `<div class="log-line enemy">💥 Turn ${turn}: ${bot.name} dealt ${baseDmg} dmg to you!</div>`;
-        document.getElementById('myHpFill').style.width = `${(myHp / maxMyHp) * 100}%`;
-      }
-      log.scrollTop = log.scrollHeight;
-      turn++;
-    }, 600);
-  });
+      alert("이 아이템을 가지고 있지 않습니다.");
 
-  // Modals Setup
-  shopBtn.addEventListener('click', () => shopModal.classList.add('open'));
-  document.getElementById('closeShopBtn').addEventListener('click', () => shopModal.classList.remove('open'));
-
-  rankBtn.addEventListener('click', () => { renderLeaderboard(); rankModal.classList.add('open'); });
-  document.getElementById('closeRankBtn').addEventListener('click', () => rankModal.classList.remove('open'));
-
-  battleBtn.addEventListener('click', () => { populateRivals(); battleModal.classList.add('open'); });
-  document.getElementById('closeBattleBtn').addEventListener('click', () => battleModal.classList.remove('open'));
-
-  // Timer Engine
-  let isRunning = false, isRestMode = false, timerInterval = null;
-  let remainingSeconds = parseInt(studyMinInput.value) * 60, elapsedSeconds = 0;
-
-  function updateTimerDisplay() { timeDisplay.textContent = `${Math.floor(remainingSeconds / 60).toString().padStart(2, '0')}:${(remainingSeconds % 60).toString().padStart(2, '0')}`; }
-
-  function startTimer() {
-    if (isRunning) {
-      clearInterval(timerInterval);
-      isRunning = false;
-      startBtn.textContent = '▶ Resume';
       return;
     }
-    isRunning = true;
-    startBtn.textContent = '⏸ Pause';
 
-    timerInterval = setInterval(() => {
-      remainingSeconds--;
-      elapsedSeconds++;
-      updateTimerDisplay();
 
-      if (elapsedSeconds % 60 === 0) {
-        if (!isRestMode) {
-          state.todayMinutes += 1;
-          addXp(3, true);
-          showToast("⚡ Focus 1 min complete! +3 XP");
-        } else {
-          addXp(1, true);
-          showToast("☕ Break 1 min complete! +1 XP");
-        }
-      }
+    let equipped = getEquippedItems();
 
-      if (remainingSeconds <= 0) {
-        clearInterval(timerInterval);
-        isRunning = false;
-        elapsedSeconds = 0;
-        if (!isRestMode) {
-          triggerConfetti();
-          isRestMode = true;
-          timerModeLbl.textContent = "☕ Break Session";
-          remainingSeconds = parseInt(restMinInput.value) * 60;
-          startBtn.textContent = '▶ Start Break';
-          showToast("🎉 Focus session completed!");
-        } else {
-          isRestMode = false;
-          timerModeLbl.textContent = "Focus Session";
-          remainingSeconds = parseInt(studyMinInput.value) * 60;
-          startBtn.textContent = '▶ Start Studying';
-          showToast("⚡ Break over! Ready to focus?");
-        }
-        updateTimerDisplay();
-      }
-    }, 1000);
+
+    /* 이미 장착되어 있다면 해제 */
+
+    if (equipped.includes(itemId)) {
+
+      equipped =
+        equipped.filter(id => id !== itemId);
+
+    }
+
+    /* 장착 */
+
+    else {
+
+      equipped.push(itemId);
+
+    }
+
+
+    saveEquippedItems(equipped);
+
+    renderInventory();
+
+    updateInventoryStats();
+
   }
 
-  function resetTimer() {
-    clearInterval(timerInterval);
-    isRunning = false; isRestMode = false; elapsedSeconds = 0;
-    startBtn.textContent = '▶ Start';
-    remainingSeconds = parseInt(studyMinInput.value) * 60;
-    updateTimerDisplay();
-  }
 
-  // Todo List Handler
-  function renderTodos() {
-    todoList.innerHTML = '';
-    state.todos.forEach(todo => {
-      const li = document.createElement('li');
-      li.className = `todo-item ${todo.done ? 'done' : ''}`;
-      li.innerHTML = `
-        <div class="todo-item-left">
-          <div class="custom-checkbox" onclick="toggleTodo(${todo.id})">${todo.done ? '✓' : ''}</div>
-          <span>${todo.text}</span>
-        </div>
-        <button class="del-btn" onclick="deleteTodo(${todo.id})">✕</button>
-      `;
-      todoList.appendChild(li);
+  /* =========================================
+     CALCULATE BONUS
+  ========================================= */
+
+  function getInventoryBonuses() {
+
+    const equipped = getEquippedItems();
+
+    let attack = 0;
+    let hp = 0;
+
+
+    equipped.forEach(id => {
+
+      const item =
+        INVENTORY_ITEMS.find(
+          item => item.id === id
+        );
+
+      if (!item) return;
+
+      attack += item.attack;
+      hp += item.hp;
+
     });
+
+
+    return {
+      attack: attack,
+      hp: hp
+    };
+
   }
 
-  window.toggleTodo = function(id) {
-    const t = state.todos.find(item => item.id === id);
-    if (t) {
-      t.done = !t.done;
-      if (t.done) addXp(10);
-      saveState();
-      updateUI();
+
+  /* =========================================
+     RENDER INVENTORY
+  ========================================= */
+
+  function renderInventory() {
+
+    let card =
+      document.getElementById(
+        "inventoryCard"
+      );
+
+
+    if (!card) {
+
+      card = document.createElement("section");
+
+      card.className =
+        "card inventory-card";
+
+      card.id =
+        "inventoryCard";
+
+
+      const app =
+        document.querySelector(
+          ".app-container"
+        );
+
+
+      const todoCard =
+        document.querySelector(
+          ".todo-list"
+        )?.closest(".card");
+
+
+      if (todoCard) {
+
+        app.insertBefore(
+          card,
+          todoCard
+        );
+
+      }
+
+      else {
+
+        app.appendChild(card);
+
+      }
+
     }
-  };
 
-  window.deleteTodo = function(id) {
-    state.todos = state.todos.filter(t => t.id !== id);
-    saveState();
-    updateUI();
-  };
 
-  todoForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = todoInput.value.trim();
-    if (text) {
-      state.todos.push({ id: Date.now(), text, done: false });
-      todoInput.value = '';
-      saveState();
-      updateUI();
-    }
-  });
+    const inventory =
+      getInventory();
 
-  // Buttons & Controls
-  startBtn.addEventListener('click', startTimer);
-  resetBtn.addEventListener('click', resetTimer);
-  themeToggleBtn.addEventListener('click', () => { state.darkMode = !state.darkMode; saveState(); updateUI(); });
-  soundToggleBtn.addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; saveState(); updateUI(); });
-  resetDataBtn.addEventListener('click', () => { if (confirm("데이터를 초기화하시겠습니까? (캐릭터도 다시 고르게 됩니다)")) { localStorage.removeItem('study_quest_data'); location.reload(); } });
+    const equipped =
+      getEquippedItems();
 
-  // Confetti Animation Engine
-  function triggerConfetti() {
-    const canvas = document.getElementById('confettiCanvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-    const particles = [];
-    const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
 
-    for (let i = 0; i < 70; i++) {
-      particles.push({
-        x: canvas.width / 2, y: canvas.height / 2 + 50,
-        vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.7) * 14,
-        size: Math.random() * 8 + 4, color: colors[Math.floor(Math.random() * colors.length)],
-        rotation: Math.random() * 360, rSpeed: (Math.random() - 0.5) * 10
+    let ownedItems =
+      INVENTORY_ITEMS.filter(
+        item => inventory[item.id] > 0
+      );
+
+
+    card.innerHTML = `
+
+      <div class="inventory-header">
+
+        <div class="inventory-title">
+          🎒 Inventory
+        </div>
+
+        <div class="inventory-stats">
+          ${ownedItems.length} 종류 보유
+        </div>
+
+      </div>
+
+
+      <div class="inventory-list">
+
+        ${
+          ownedItems.length === 0
+
+          ?
+
+          `
+          <div class="inventory-empty">
+
+            아직 구매한 아이템이 없습니다.<br>
+
+            🛒 상점에서 아이템을 구매해보세요!
+
+          </div>
+          `
+
+          :
+
+          ownedItems.map(item => {
+
+            const isEquipped =
+              equipped.includes(item.id);
+
+            return `
+
+              <div
+                class="inventory-item
+                ${isEquipped ? "equipped" : ""}"
+              >
+
+                <div class="inventory-item-top">
+
+                  <div class="inventory-icon">
+
+                    ${item.icon}
+
+                  </div>
+
+
+                  <div>
+
+                    <div class="inventory-name">
+
+                      ${item.name}
+
+                    </div>
+
+                    <div class="inventory-count">
+
+                      보유 ×${inventory[item.id]}
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+
+                <div class="inventory-bonus">
+
+                  ${
+                    item.attack > 0
+                    ? `⚔️ 공격력 +${item.attack}`
+                    : ""
+                  }
+
+                  ${
+                    item.hp > 0
+                    ? `❤️ HP +${item.hp}`
+                    : ""
+                  }
+
+                </div>
+
+
+                <button
+
+                  class="inventory-equip-btn
+                  ${isEquipped ? "equipped" : ""}"
+
+                  data-inventory-item="${item.id}"
+
+                >
+
+                  ${
+                    isEquipped
+                    ? "✓ 장착 해제"
+                    : "⚔️ 장착"
+                  }
+
+                </button>
+
+              </div>
+
+            `;
+
+          }).join("")
+
+        }
+
+      </div>
+
+
+      <div
+        class="inventory-total-stats"
+        id="inventoryTotalStats"
+      >
+
+      </div>
+
+    `;
+
+
+    card
+      .querySelectorAll(
+        "[data-inventory-item]"
+      )
+      .forEach(button => {
+
+        button.addEventListener(
+          "click",
+          function () {
+
+            toggleInventoryItem(
+              this.dataset.inventoryItem
+            );
+
+          }
+        );
+
       });
-    }
 
-    function render() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      let alive = false;
-      particles.forEach(p => {
-        p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.rotation += p.rSpeed;
-        if (p.y < canvas.height) alive = true;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.rotation * Math.PI) / 180);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-        ctx.restore();
-      });
-      if (alive) requestAnimationFrame(render);
-      else ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    render();
+
+    updateInventoryStats();
+
   }
 
-  // Initial Run
-  checkInitialCharChoice();
-  resetTimer();
-  updateUI();
+
+  /* =========================================
+     DISPLAY TOTAL BONUS
+  ========================================= */
+
+  function updateInventoryStats() {
+
+    const stats =
+      getInventoryBonuses();
+
+
+    const container =
+      document.getElementById(
+        "inventoryTotalStats"
+      );
+
+
+    if (!container) return;
+
+
+    container.innerHTML = `
+
+      <div class="inventory-total-stat">
+
+        <strong>
+          +${stats.attack}
+        </strong>
+
+        <span>
+          ⚔️ 장비 공격력
+        </span>
+
+      </div>
+
+
+      <div class="inventory-total-stat">
+
+        <strong>
+          +${stats.hp}
+        </strong>
+
+        <span>
+          ❤️ 장비 HP
+        </span>
+
+      </div>
+
+    `;
+
+  }
+
+
+  /* =========================================
+     CONNECT PURCHASE BUTTONS
+  ========================================= */
+
+  function connectShopPurchase() {
+
+    const shop =
+      document.getElementById(
+        "shopItemList"
+      );
+
+    if (!shop) return;
+
+
+    shop
+      .querySelectorAll(
+        "[data-buy]"
+      )
+      .forEach(button => {
+
+        if (
+          button.dataset.inventoryConnected
+        ) return;
+
+
+        button.dataset.inventoryConnected =
+          "true";
+
+
+        button.addEventListener(
+          "click",
+          function () {
+
+            const itemId =
+              this.dataset.buy;
+
+
+            const inventory =
+              getInventory();
+
+
+            inventory[itemId] =
+              (inventory[itemId] || 0) + 1;
+
+
+            saveInventory(inventory);
+
+
+            renderInventory();
+
+          }
+        );
+
+      });
+
+  }
+
+
+  /* =========================================
+     START
+  ========================================= */
+
+  function startInventorySystem() {
+
+    renderInventory();
+
+    connectShopPurchase();
+
+
+    /*
+      상점이 열릴 때마다
+      구매 버튼을 다시 연결
+    */
+
+    const shopButton =
+      document.getElementById(
+        "shopBtn"
+      );
+
+
+    if (shopButton) {
+
+      shopButton.addEventListener(
+        "click",
+        function () {
+
+          setTimeout(
+            connectShopPurchase,
+            100
+          );
+
+        }
+      );
+
+    }
+
+
+    /*
+      다른 코드에서 상점을
+      다시 렌더링할 경우를 대비
+    */
+
+    setInterval(
+      connectShopPurchase,
+      1000
+    );
+
+  }
+
+
+  if (
+    document.readyState ===
+    "loading"
+  ) {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      startInventorySystem
+    );
+
+  }
+
+  else {
+
+    startInventorySystem();
+
+  }
+
+})();
 </script>
-</body>
-</html>
