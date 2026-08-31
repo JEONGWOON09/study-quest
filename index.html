@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Quest - Level Up Your Study Session</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #f3f4f6;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-sub: #6b7280;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: #e0e7ff;
+      --accent: #10b981;
+      --border-color: #e5e7eb;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --primary: #818cf8;
+      --primary-hover: #6366f1;
+      --primary-light: rgba(99, 102, 241, 0.2);
+      --accent: #34d399;
+      --border-color: #334155;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; transition: background-color 0.3s, color 0.3s; }
+    body { background-color: var(--bg-color); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; padding: 24px 16px; }
+    
+    .app-container { max-width: 520px; width: 100%; display: flex; flex-direction: column; gap: 20px; position: relative; }
+
+    /* Header & Tools */
+    .app-header { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; }
+    .logo-title { font-size: 20px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn { background: var(--card-bg); border: 1px solid var(--border-color); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-main); font-size: 16px; box-shadow: var(--shadow); }
+    .icon-btn:hover { background: var(--primary-light); }
+
+    /* Cards */
+    .card { background: var(--card-bg); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+
+    /* Character & Stats Dashboard */
+    .character-select-wrapper { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px dashed var(--border-color); }
+    .char-option { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--card-bg); cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+    .char-option.active { border-color: var(--primary); background: var(--primary-light); font-weight: 700; color: var(--primary); }
+
+    .profile-card { display: flex; align-items: center; gap: 20px; }
+    .avatar-wrapper { position: relative; width: 90px; height: 90px; }
+    .avatar-bg { width: 100%; height: 100%; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; animation: float 3s ease-in-out infinite; user-select: none; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    
+    .stats-info { flex: 1; }
+    .level-badge { display: inline-block; background: var(--primary); color: white; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .user-title { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    
+    .exp-container { display: flex; flex-direction: column; gap: 4px; }
+    .exp-label-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-sub); }
+    .exp-bar-bg { background: var(--bg-color); height: 14px; border-radius: 10px; overflow: hidden; position: relative; }
+    .exp-bar-fill { background: linear-gradient(90deg, #818cf8, #4f46e5); height: 100%; width: 0%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 10px; }
+
+    .dash-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-color); text-align: center; }
+    .metric-box { background: var(--bg-color); padding: 12px; border-radius: 14px; }
+    .metric-val { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .metric-lbl { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+
+    /* Timer Card */
+    .timer-header { text-align: center; font-size: 14px; font-weight: 700; color: var(--text-sub); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+    .timer-display-container { display: flex; justify-content: center; align-items: center; margin: 20px 0; }
+    .timer-circle { width: 220px; height: 220px; border-radius: 50%; border: 8px solid var(--primary-light); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; box-shadow: inset 0 0 15px rgba(0,0,0,0.03); }
+    .timer-time { font-size: 48px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+    .timer-mode-lbl { font-size: 13px; font-weight: 600; color: var(--text-sub); margin-top: 4px; }
+
+    .timer-controls { display: flex; gap: 12px; justify-content: center; margin-bottom: 20px; }
+    .btn { border: none; padding: 12px 28px; border-radius: 14px; font-weight: 700; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-secondary:hover { background: var(--border-color); }
+
+    .timer-settings { background: var(--bg-color); padding: 14px 18px; border-radius: 14px; display: flex; justify-content: space-around; align-items: center; font-size: 13px; color: var(--text-sub); font-weight: 600; }
+    .setting-group { display: flex; align-items: center; gap: 8px; }
+    .setting-group input { width: 54px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); text-align: center; font-weight: 700; }
+
+    /* Todo List */
+    .todo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .todo-title { font-size: 16px; font-weight: 800; }
+    .todo-input-form { display: flex; gap: 8px; margin-bottom: 14px; }
+    .todo-input-form input { flex: 1; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); outline: none; font-size: 14px; }
+    .todo-input-form input:focus { border-color: var(--primary); }
+    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .todo-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-color); border-radius: 12px; transition: all 0.2s ease; }
+    .todo-item-left { display: flex; align-items: center; gap: 12px; }
+    .custom-checkbox { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--text-sub); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; color: white; transition: all 0.2s; }
+    .todo-item.done .custom-checkbox { background: var(--accent); border-color: var(--accent); }
+    .todo-item.done span { text-decoration: line-through; color: var(--text-sub); }
+    .del-btn { background: none; border: none; color: var(--text-sub); cursor: pointer; font-size: 14px; padding: 4px; }
+    .del-btn:hover { color: #ef4444; }
+
+    /* Floating Toast / Notification */
+    .toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 100; pointer-events: none; }
+    .toast { background: rgba(16, 185, 129, 0.95); backdrop-filter: blur(8px); color: white; padding: 14px 28px; border-radius: 30px; font-weight: 700; font-size: 15px; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3); opacity: 0; transform: translateY(20px); transition: all 0.3s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Canvas for Confetti */
+    #confettiCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99; }
+  </style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<div class="app-container">
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="logo-title">⚡ Study Quest</div>
+    <div class="header-actions">
+      <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound">🔊</button>
+      <button class="icon-btn" id="themeToggleBtn" title="Toggle Theme">🌙</button>
+      <button class="icon-btn" id="resetDataBtn" title="Reset Data">🔄</button>
+    </div>
+  </header>
+
+  <!-- Dashboard Card -->
+  <section class="card">
+    <!-- Character Selectors -->
+    <div class="character-select-wrapper">
+      <div class="char-option active" data-char="cat">🐱 Cat</div>
+      <div class="char-option" data-char="slime">🟢 Slime</div>
+      <div class="char-option" data-char="dragon">🐲 Dragon</div>
+      <div class="char-option" data-char="hero">⚔️ Hero</div>
+    </div>
+
+    <div class="profile-card">
+      <div class="avatar-wrapper">
+        <div class="avatar-bg" id="avatarDisplay">🐱</div>
+      </div>
+      <div class="stats-info">
+        <span class="level-badge" id="levelBadge">Lv. 1</span>
+        <div class="user-title" id="userTitle">Novice Learner</div>
+        <div class="exp-container">
+          <div class="exp-label-row">
+            <span>EXP</span>
+            <span><strong id="xpText">0</strong> / <span id="maxXpText">100</span> XP</span>
+          </div>
+          <div class="exp-bar-bg">
+            <div class="exp-bar-fill" id="expFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-metrics">
+      <div class="metric-box">
+        <div class="metric-val" id="todayTimeText">0m</div>
+        <div class="metric-lbl">Study Time Today</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val" id="streakText">1 Day🔥</div>
+        <div class="metric-lbl">Focus Streak</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timer Card -->
+  <section class="card">
+    <div class="timer-header" id="timerHeader">FOCUS TIMER</div>
+    <div class="timer-display-container">
+      <div class="timer-circle" id="timerCircle">
+        <div class="timer-time" id="timeDisplay">25:00</div>
+        <div class="timer-mode-lbl" id="timerModeLbl">Focus Session</div>
+      </div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="btn btn-primary" id="startBtn">▶ Start</button>
+      <button class="btn btn-secondary" id="resetBtn">↺ Reset</button>
+    </div>
+
+    <div class="timer-settings">
+      <div class="setting-group">
+        <label for="studyMinInput">Focus</label>
+        <input type="number" id="studyMinInput" value="25" min="1" max="180"> min
+      </div>
+      <div class="setting-group">
+        <label for="restMinInput">Break</label>
+        <input type="number" id="restMinInput" value="5" min="1" max="60"> min
+      </div>
+    </div>
+  </section>
+
+  <!-- Todo List Card -->
+  <section class="card">
+    <div class="todo-header">
+      <span class="todo-title">🎯 Quests & Daily Goals</span>
+    </div>
+    <form class="todo-input-form" id="todoForm">
+      <input type="text" id="todoInput" placeholder="Enter a goal (e.g. Solve 5 Math problems)">
+      <button type="submit" class="btn btn-primary" style="padding: 12px 20px;">+ Add</button>
+    </form>
+    <ul class="todo-list" id="todoList"></ul>
+  </section>
+</div>
+
+<!-- Toast element -->
+<div class="toast-container">
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  // Character presets & levels
+  const CHARACTERS = {
+    cat: { avatar: "🐱", name: "Cat" },
+    slime: { avatar: "🟢", name: "Slime" },
+    dragon: { avatar: "🐲", name: "Dragon" },
+    hero: { avatar: "⚔️", name: "Hero" }
+  };
+
+  const TITLES = [
+    "Novice Learner",
+    "Focus Initiate",
+    "Dedicated Scholar",
+    "Knowledge Seeker",
+    "Passion Wizard",
+    "Flame Scholar",
+    "Architect of Learning",
+    "Legendary Achiever",
+    "Transcendent Master"
+  ];
+
+  // Default state
+  let state = {
+    level: 1,
+    xp: 0,
+    maxXp: 100,
+    todayMinutes: 0,
+    streak: 1,
+    lastStudyDate: new Date().toDateString(),
+    character: 'cat',
+    darkMode: false,
+    soundEnabled: true,
+    todos: [
+      { id: 1, text: "Complete 30 minutes of study", done: false },
+      { id: 2, text: "Review key concepts", done: false }
+    ]
+  };
+
+  // Sound Engine (Web Audio API Synthesizer)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playChime() {
+    if (!state.soundEnabled) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(523.25, now); // C5
+    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.15); // E5
+    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.3); // G5
+    osc.frequency.exponentialRampToValueAtTime(1046.50, now + 0.45); // C6
+
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.8);
+  }
+
+  // Load state from localStorage
+  const saved = localStorage.getItem('study_quest_data');
+  if (saved) {
+    try {
+      state = { ...state, ...JSON.parse(saved) };
+    } catch(e) { console.error(e); }
+  }
+
+  // Check Streak Date
+  const todayStr = new Date().toDateString();
+  if (state.lastStudyDate !== todayStr) {
+    const lastDate = new Date(state.lastStudyDate);
+    const diffDays = Math.floor((new Date() - lastDate) / (1000 * 60 * 60 * 24));
+    if (diffDays > 1) {
+      state.streak = 1; // streak reset if missed a day
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem('study_quest_data', JSON.stringify(state));
+  }
+
+  // DOM Elements
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  const resetDataBtn = document.getElementById('resetDataBtn');
+  const avatarDisplay = document.getElementById('avatarDisplay');
+  const levelBadge = document.getElementById('levelBadge');
+  const userTitle = document.getElementById('userTitle');
+  const xpText = document.getElementById('xpText');
+  const maxXpText = document.getElementById('maxXpText');
+  const expFill = document.getElementById('expFill');
+  const todayTimeText = document.getElementById('todayTimeText');
+  const streakText = document.getElementById('streakText');
+
+  const timerCircle = document.getElementById('timerCircle');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const timerModeLbl = document.getElementById('timerModeLbl');
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const studyMinInput = document.getElementById('studyMinInput');
+  const restMinInput = document.getElementById('restMinInput');
+
+  const todoForm = document.getElementById('todoForm');
+  const todoInput = document.getElementById('todoInput');
+  const todoList = document.getElementById('todoList');
+  const toast = document.getElementById('toast');
+
+  // UI Updates
+  function updateUI() {
+    // Theme
+    document.body.setAttribute('data-theme', state.darkMode ? 'dark' : 'light');
+    themeToggleBtn.textContent = state.darkMode ? '☀️' : '🌙';
+    soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+
+    // Character
+    document.querySelectorAll('.char-option').forEach(opt => {
+      opt.classList.toggle('active', opt.dataset.char === state.character);
+    });
+    avatarDisplay.textContent = CHARACTERS[state.character]?.avatar || "🐱";
+
+    // Level & XP
+    levelBadge.textContent = `Lv. ${state.level}`;
+    const titleIdx = Math.min(state.level - 1, TITLES.length - 1);
+    userTitle.textContent = TITLES[titleIdx];
+    xpText.textContent = state.xp;
+    maxXpText.textContent = state.maxXp;
+    expFill.style.width = `${Math.min(100, (state.xp / state.maxXp) * 100)}%`;
+
+    // Stats
+    todayTimeText.textContent = `${state.todayMinutes}m`;
+    streakText.textContent = `${state.streak} Day${state.streak > 1 ? 's' : ''}🔥`;
+
+    renderTodos();
+  }
+
+  // Toast Function
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  // Add XP
+  function addXp(amount) {
+    state.xp += amount;
+    playChime();
+    
+    if (state.xp >= state.maxXp) {
+      state.xp -= state.maxXp;
+      state.level += 1;
+      state.maxXp = Math.floor(state.maxXp * 1.35);
+      triggerConfetti();
+      showToast(`🎊 Level Up! Reached Lv.${state.level} [${TITLES[Math.min(state.level-1, TITLES.length-1)]}]!`);
+    } else {
+      showToast(`🎉 Great job! Gained +${amount} XP!`);
+    }
+
+    // Update streak if first study session today
+    if (state.lastStudyDate !== todayStr) {
+      state.streak += 1;
+      state.lastStudyDate = todayStr;
+    }
+
+    saveState();
+    updateUI();
+  }
+
+  // Timer Logic
+  let isRunning = false;
+  let isRestMode = false;
+  let timerInterval = null;
+  let remainingSeconds = parseInt(studyMinInput.value) * 60;
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function updateTimerDisplay() {
+    timeDisplay.textContent = formatTime(remainingSeconds);
+  }
+
+  function startTimer() {
+    if (isRunning) {
+      // Pause
+      clearInterval(timerInterval);
+      isRunning = false;
+      startBtn.textContent = '▶ Resume';
+      return;
+    }
+
+    isRunning = true;
+    startBtn.textContent = '⏸ Pause';
+
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      updateTimerDisplay();
+
+      if (remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        isRunning = false;
+
+        if (!isRestMode) {
+          // Study session completed
+          const studiedMin = parseInt(studyMinInput.value);
+          state.todayMinutes += studiedMin;
+          const earnedXp = Math.floor(studiedMin * 2); // 2 XP per minute
+          
+          addXp(earnedXp);
+          triggerConfetti();
+
+          // Switch to Rest Mode
+          isRestMode = true;
+          timerModeLbl.textContent = "☕ Break Session";
+          timerCircle.style.borderColor = "var(--accent)";
+          remainingSeconds = parseInt(restMinInput.value) * 60;
+          startBtn.textContent = '▶ Start Break';
+        } else {
+          // Rest session completed
+          isRestMode = false;
+          timerModeLbl.textContent = "Focus Session";
+          timerCircle.style.borderColor = "var(--primary-light)";
+          remainingSeconds = parseInt(studyMinInput.value) * 60;
+          startBtn.textContent = '▶ Start Studying';
+          showToast("⚡ Break time over! Ready to focus again?");
+          playChime();
+        }
+        updateTimerDisplay();
+      }
+    }, 1000);
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    isRunning = false;
+    isRestMode = false;
+    timerModeLbl.textContent = "Focus Session";
+    timerCircle.style.borderColor = "var(--primary-light)";
+    startBtn.textContent = '▶ Start';
+    remainingSeconds = parseInt(studyMinInput.value) * 60;
+    updateTimerDisplay();
+  }
+
+  // Inputs change event
+  studyMinInput.addEventListener('change', () => {
+    if (!isRunning && !isRestMode) resetTimer();
+  });
+  restMinInput.addEventListener('change', () => {
+    if (!isRunning && isRestMode) {
+      remainingSeconds = parseInt(restMinInput.value) * 60;
+      updateTimerDisplay();
+    }
+  });
+
+  // Character selection
+  document.querySelectorAll('.char-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.character = btn.dataset.char;
+      saveState();
+      updateUI();
+    });
+  });
+
+  // Theme & Sound Toggle
+  themeToggleBtn.addEventListener('click', () => {
+    state.darkMode = !state.darkMode;
+    saveState();
+    updateUI();
+  });
+
+  soundToggleBtn.addEventListener('click', () => {
+    state.soundEnabled = !state.soundEnabled;
+    saveState();
+    updateUI();
+  });
+
+  resetDataBtn.addEventListener('click', () => {
+    if (confirm("Are you sure you want to reset all levels and study data?")) {
+      localStorage.removeItem('study_quest_data');
+      location.reload();
+    }
+  });
+
+  // Todo operations
+  function renderTodos() {
+    todoList.innerHTML = '';
+    state.todos.forEach(todo => {
+      const li = document.createElement('li');
+      li.className = `todo-item ${todo.done ? 'done' : ''}`;
+      
+      const left = document.createElement('div');
+      left.className = 'todo-item-left';
+
+      const chk = document.createElement('div');
+      chk.className = 'custom-checkbox';
+      chk.textContent = todo.done ? '✓' : '';
+      chk.onclick = () => {
+        todo.done = !todo.done;
+        if (todo.done) addXp(10); // +10 XP for completing a todo
+        saveState();
+        updateUI();
+      };
+
+      const span = document.createElement('span');
+      span.textContent = todo.text;
+
+      left.appendChild(chk);
+      left.appendChild(span);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'del-btn';
+      delBtn.textContent = '✕';
+      delBtn.onclick = () => {
+        state.todos = state.todos.filter(t => t.id !== todo.id);
+        saveState();
+        updateUI();
+      };
+
+      li.appendChild(left);
+      li.appendChild(delBtn);
+      todoList.appendChild(li);
+    });
+  }
+
+  todoForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = todoInput.value.trim();
+    if (text) {
+      state.todos.push({ id: Date.now(), text, done: false });
+      todoInput.value = '';
+      saveState();
+      updateUI();
+    }
+  });
+
+  startBtn.addEventListener('click', startTimer);
+  resetBtn.addEventListener('click', resetTimer);
+
+  // Confetti Animation Engine
+  function triggerConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+
+    for (let i = 0; i < 70; i++) {
+      particles.push({
+        x: canvas.width / 2,
+        y: canvas.height / 2 + 50,
+        vx: (Math.random() - 0.5) * 12,
+        vy: (Math.random() - 0.7) * 14,
+        size: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        rSpeed: (Math.random() - 0.5) * 10
+      });
+    }
+
+    let animationFrame;
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.3; // gravity
+        p.rotation += p.rSpeed;
+
+        if (p.y < canvas.height) alive = true;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      });
+
+      if (alive) {
+        animationFrame = requestAnimationFrame(render);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    render();
+  }
+
+  // Initial setup
+  resetTimer();
+  updateUI();
+</script>
+</body>
+</html>
