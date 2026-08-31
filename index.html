@@ -49,9 +49,9 @@
     /* Cards */
     .card { background: var(--card-bg); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
 
-    /* Character & Stats Dashboard */
-    .character-select-wrapper { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px dashed var(--border-color); }
-    .char-option { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--card-bg); cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+    /* Character Selectors Grid */
+    .character-select-wrapper { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px dashed var(--border-color); }
+    .char-option { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--card-bg); cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 4px; }
     .char-option.active { border-color: var(--primary); background: var(--primary-light); font-weight: 700; color: var(--primary); }
 
     .profile-card { display: flex; align-items: center; gap: 20px; }
@@ -64,7 +64,8 @@
     .stats-header-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
     .level-badge { display: inline-block; background: var(--primary); color: white; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 13px; }
     .points-badge { display: inline-block; background: #f59e0b; color: white; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 13px; }
-    .user-title { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .user-title { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
+    .char-trait-desc { font-size: 11px; color: var(--primary); font-weight: 600; margin-bottom: 8px; }
     
     .exp-container { display: flex; flex-direction: column; gap: 4px; }
     .exp-label-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-sub); }
@@ -110,12 +111,12 @@
     .del-btn { background: none; border: none; color: var(--text-sub); cursor: pointer; font-size: 14px; padding: 4px; }
     .del-btn:hover { color: #ef4444; }
 
-    /* Modal / Shop Styling */
+    /* Modal Styling */
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
     .modal-overlay.open { opacity: 1; pointer-events: auto; }
-    .shop-card { background: var(--card-bg); border-radius: 20px; padding: 24px; width: 90%; max-width: 440px; box-shadow: var(--shadow); border: 1px solid var(--border-color); max-height: 85vh; overflow-y: auto; }
-    .shop-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
-    .shop-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .modal-card { background: var(--card-bg); border-radius: 20px; padding: 24px; width: 90%; max-width: 460px; box-shadow: var(--shadow); border: 1px solid var(--border-color); max-height: 85vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
+    .modal-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-sub); }
     
     .shop-item-list { display: flex; flex-direction: column; gap: 12px; }
@@ -125,18 +126,42 @@
     .shop-item-details { display: flex; flex-direction: column; }
     .shop-item-name { font-weight: 700; font-size: 14px; }
     .shop-item-cost { font-size: 12px; color: #f59e0b; font-weight: 700; margin-top: 2px; }
+    .shop-item-desc { font-size: 11px; color: var(--text-sub); }
     .item-btn { padding: 6px 14px; border-radius: 10px; font-weight: 700; font-size: 12px; border: none; cursor: pointer; }
     .item-btn.buy { background: var(--primary); color: white; }
     .item-btn.equip { background: var(--accent); color: white; }
     .item-btn.unequip { background: var(--text-sub); color: white; }
     .item-btn:disabled { background: var(--border-color); color: var(--text-sub); cursor: not-allowed; }
 
-    /* Floating Toast / Notification */
+    /* Leaderboard Styles */
+    .rank-list { display: flex; flex-direction: column; gap: 10px; }
+    .rank-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-color); border-radius: 12px; border: 1px solid var(--border-color); }
+    .rank-item.is-me { border-color: var(--primary); background: var(--primary-light); }
+    .rank-left { display: flex; align-items: center; gap: 10px; }
+    .rank-num { font-weight: 800; font-size: 14px; width: 24px; text-align: center; }
+    .rank-avatar { font-size: 22px; }
+    .rank-info { display: flex; flex-direction: column; }
+    .rank-name { font-weight: 700; font-size: 14px; }
+    .rank-sub { font-size: 11px; color: var(--text-sub); }
+
+    /* Battle Arena Styles */
+    .battle-arena { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 16px; background: var(--bg-color); border-radius: 16px; }
+    .fighter-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .fighter-icon { font-size: 44px; position: relative; }
+    .fighter-hp-bar { width: 70px; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+    .fighter-hp-fill { height: 100%; background: #ef4444; width: 100%; transition: width 0.3s ease; }
+    .vs-badge { font-weight: 900; color: #ef4444; font-size: 20px; font-style: italic; }
+    .battle-log { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; height: 120px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+    .log-line { margin: 2px 0; }
+    .log-line.me { color: var(--primary); font-weight: 600; }
+    .log-line.enemy { color: #ef4444; font-weight: 600; }
+    .log-line.win { color: var(--accent); font-weight: 800; font-size: 13px; }
+
+    /* Floating Toast */
     .toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 300; pointer-events: none; }
     .toast { background: rgba(16, 185, 129, 0.95); backdrop-filter: blur(8px); color: white; padding: 14px 28px; border-radius: 30px; font-weight: 700; font-size: 15px; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3); opacity: 0; transform: translateY(20px); transition: all 0.3s ease; }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    /* Canvas for Confetti */
     #confettiCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99; }
   </style>
 </head>
@@ -145,10 +170,11 @@
 <canvas id="confettiCanvas"></canvas>
 
 <div class="app-container">
-  <!-- Top Navigation Bar -->
   <header class="app-header">
     <div class="logo-title">⚡ Study Quest</div>
     <div class="header-actions">
+      <button class="icon-btn" id="rankBtn" title="Leaderboard">🏆</button>
+      <button class="icon-btn" id="battleBtn" title="Item Battle">⚔️</button>
       <button class="icon-btn" id="shopBtn" title="Item Shop">🛒</button>
       <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound">🔊</button>
       <button class="icon-btn" id="themeToggleBtn" title="Toggle Theme">🌙</button>
@@ -156,19 +182,12 @@
     </div>
   </header>
 
-  <!-- Dashboard Card -->
   <section class="card">
-    <!-- Character Selectors -->
-    <div class="character-select-wrapper">
-      <div class="char-option active" data-char="cat">🐱 Cat</div>
-      <div class="char-option" data-char="slime">🟢 Slime</div>
-      <div class="char-option" data-char="dragon">🐲 Dragon</div>
-      <div class="char-option" data-char="hero">⚔️ Hero</div>
-    </div>
+    <div class="character-select-wrapper" id="charSelectWrapper"></div>
 
     <div class="profile-card">
       <div class="avatar-wrapper">
-        <div class="avatar-bg" id="avatarDisplay">🐱</div>
+        <div class="avatar-bg" id="avatarDisplay">👑</div>
         <div class="equipped-badge" id="equippedBadge" style="display: none;"></div>
       </div>
       <div class="stats-info">
@@ -177,6 +196,7 @@
           <span class="points-badge" id="pointsBadge">🪙 0 Pts</span>
         </div>
         <div class="user-title" id="userTitle">Novice Learner</div>
+        <div class="char-trait-desc" id="charTraitDesc">👑 왕의 위엄 (HP +40, 방어력 +5)</div>
         <div class="exp-container">
           <div class="exp-label-row">
             <span>EXP</span>
@@ -201,7 +221,6 @@
     </div>
   </section>
 
-  <!-- Timer Card -->
   <section class="card">
     <div class="timer-header" id="timerHeader">FOCUS TIMER</div>
     <div class="timer-display-container">
@@ -228,7 +247,6 @@
     </div>
   </section>
 
-  <!-- Todo List Card -->
   <section class="card">
     <div class="todo-header">
       <span class="todo-title">🎯 Quests & Daily Goals</span>
@@ -241,539 +259,41 @@
   </section>
 </div>
 
-<!-- Item Shop Modal -->
 <div class="modal-overlay" id="shopModal">
-  <div class="shop-card">
-    <div class="shop-header">
-      <div class="shop-title">🛒 Equipment Shop</div>
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">🛒 Equipment Shop</div>
       <button class="close-btn" id="closeShopBtn">✕</button>
     </div>
     <div class="shop-item-list" id="shopItemList"></div>
   </div>
 </div>
 
-<!-- Toast element -->
-<div class="toast-container">
-  <div class="toast" id="toast"></div>
+<div class="modal-overlay" id="rankModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">🏆 User Leaderboard</div>
+      <button class="close-btn" id="closeRankBtn">✕</button>
+    </div>
+    <div class="rank-list" id="rankList"></div>
+  </div>
 </div>
 
-<script>
-  // Character presets & levels
-  const CHARACTERS = {
-    cat: { avatar: "🐱", name: "Cat" },
-    slime: { avatar: "🟢", name: "Slime" },
-    dragon: { avatar: "🐲", name: "Dragon" },
-    hero: { avatar: "⚔️", name: "Hero" }
-  };
-
-  const SHOP_ITEMS = [
-    { id: "dagger", name: "귀여운 단검", icon: "🗡️", cost: 10 },
-    { id: "wizard_hat", name: "마법사의 모자", icon: "🧙‍♂️", cost: 20 },
-    { id: "wizard_cape", name: "마법사의 망토", icon: "🧥", cost: 20 },
-    { id: "knight_armor", name: "기사의 갑옷", icon: "🛡️", cost: 20 }
-  ];
-
-  const TITLES = [
-    "Novice Learner",
-    "Focus Initiate",
-    "Dedicated Scholar",
-    "Knowledge Seeker",
-    "Passion Wizard",
-    "Flame Scholar",
-    "Architect of Learning",
-    "Legendary Achiever",
-    "Transcendent Master"
-  ];
-
-  // Default state
-  let state = {
-    level: 1,
-    xp: 0,
-    maxXp: 100,
-    points: 0,
-    todayMinutes: 0,
-    streak: 1,
-    lastStudyDate: new Date().toDateString(),
-    character: 'cat',
-    darkMode: false,
-    soundEnabled: true,
-    inventory: [], // Array of item IDs purchased
-    equippedItem: null, // Single equipped item ID
-    todos: [
-      { id: 1, text: "Complete 30 minutes of study", done: false },
-      { id: 2, text: "Review key concepts", done: false }
-    ]
-  };
-
-  // Sound Engine (Web Audio API Synthesizer)
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  function playChime() {
-    if (!state.soundEnabled) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+<div class="modal-overlay" id="battleModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">⚔️ Item Battle Arena</div>
+      <button class="close-btn" id="closeBattleBtn">✕</button>
+    </div>
     
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(523.25, now); // C5
-    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.15); // E5
-    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.3); // G5
-    osc.frequency.exponentialRampToValueAtTime(1046.50, now + 0.45); // C6
-
-    gain.gain.setValueAtTime(0.3, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.8);
-  }
-
-  // Load state from localStorage
-  const saved = localStorage.getItem('study_quest_data');
-  if (saved) {
-    try {
-      state = { ...state, ...JSON.parse(saved) };
-    } catch(e) { console.error(e); }
-  }
-
-  // Check Streak Date
-  const todayStr = new Date().toDateString();
-  if (state.lastStudyDate !== todayStr) {
-    const lastDate = new Date(state.lastStudyDate);
-    const diffDays = Math.floor((new Date() - lastDate) / (1000 * 60 * 60 * 24));
-    if (diffDays > 1) {
-      state.streak = 1; // streak reset if missed a day
-    }
-  }
-
-  function saveState() {
-    localStorage.setItem('study_quest_data', JSON.stringify(state));
-  }
-
-  // DOM Elements
-  const themeToggleBtn = document.getElementById('themeToggleBtn');
-  const soundToggleBtn = document.getElementById('soundToggleBtn');
-  const resetDataBtn = document.getElementById('resetDataBtn');
-  const shopBtn = document.getElementById('shopBtn');
-  const shopModal = document.getElementById('shopModal');
-  const closeShopBtn = document.getElementById('closeShopBtn');
-  const shopItemList = document.getElementById('shopItemList');
-
-  const avatarDisplay = document.getElementById('avatarDisplay');
-  const equippedBadge = document.getElementById('equippedBadge');
-  const levelBadge = document.getElementById('levelBadge');
-  const pointsBadge = document.getElementById('pointsBadge');
-  const userTitle = document.getElementById('userTitle');
-  const xpText = document.getElementById('xpText');
-  const maxXpText = document.getElementById('maxXpText');
-  const expFill = document.getElementById('expFill');
-  const todayTimeText = document.getElementById('todayTimeText');
-  const streakText = document.getElementById('streakText');
-
-  const timerCircle = document.getElementById('timerCircle');
-  const timeDisplay = document.getElementById('timeDisplay');
-  const timerModeLbl = document.getElementById('timerModeLbl');
-  const startBtn = document.getElementById('startBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const studyMinInput = document.getElementById('studyMinInput');
-  const restMinInput = document.getElementById('restMinInput');
-
-  const todoForm = document.getElementById('todoForm');
-  const todoInput = document.getElementById('todoInput');
-  const todoList = document.getElementById('todoList');
-  const toast = document.getElementById('toast');
-
-  // UI Updates
-  function updateUI() {
-    // Theme
-    document.body.setAttribute('data-theme', state.darkMode ? 'dark' : 'light');
-    themeToggleBtn.textContent = state.darkMode ? '☀️' : '🌙';
-    soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
-
-    // Character & Equipped Item
-    document.querySelectorAll('.char-option').forEach(opt => {
-      opt.classList.toggle('active', opt.dataset.char === state.character);
-    });
-    avatarDisplay.textContent = CHARACTERS[state.character]?.avatar || "🐱";
-
-    if (state.equippedItem) {
-      const item = SHOP_ITEMS.find(i => i.id === state.equippedItem);
-      if (item) {
-        equippedBadge.textContent = item.icon;
-        equippedBadge.style.display = 'block';
-      } else {
-        equippedBadge.style.display = 'none';
-      }
-    } else {
-      equippedBadge.style.display = 'none';
-    }
-
-    // Level & XP & Points
-    levelBadge.textContent = `Lv. ${state.level}`;
-    pointsBadge.textContent = `🪙 ${state.points} Pts`;
-    const titleIdx = Math.min(state.level - 1, TITLES.length - 1);
-    userTitle.textContent = TITLES[titleIdx];
-    xpText.textContent = state.xp;
-    maxXpText.textContent = state.maxXp;
-    expFill.style.width = `${Math.min(100, (state.xp / state.maxXp) * 100)}%`;
-
-    // Stats
-    todayTimeText.textContent = `${state.todayMinutes}m`;
-    streakText.textContent = `${state.streak} Day${state.streak > 1 ? 's' : ''}🔥`;
-
-    renderTodos();
-    renderShopItems();
-  }
-
-  // Toast Function
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3200);
-  }
-
-  // Add XP and Points handling for Level Up
-  function addXp(amount, silent = false) {
-    state.xp += amount;
-    if (!silent) playChime();
-    
-    if (state.xp >= state.maxXp) {
-      state.xp -= state.maxXp;
-      state.level += 1;
-      
-      // Calculate Points gained per level (1~10 lvl: 5pts, 11~20 lvl: 10pts)
-      let ptsGained = 5;
-      if (state.level > 10) {
-        ptsGained = 10;
-      }
-      state.points += ptsGained;
-
-      state.maxXp = Math.floor(state.maxXp * 1.35);
-      triggerConfetti();
-      showToast(`🎊 Level Up! Reached Lv.${state.level}! Gained +${ptsGained} Points! 🪙`);
-    } else if (!silent) {
-      showToast(`🎉 Great job! Gained +${amount} XP!`);
-    }
-
-    // Update streak if first study session today
-    if (state.lastStudyDate !== todayStr) {
-      state.streak += 1;
-      state.lastStudyDate = todayStr;
-    }
-
-    saveState();
-    updateUI();
-  }
-
-  // Shop Logic
-  function renderShopItems() {
-    shopItemList.innerHTML = '';
-    SHOP_ITEMS.forEach(item => {
-      const isOwned = state.inventory.includes(item.id);
-      const isEquipped = state.equippedItem === item.id;
-
-      const itemEl = document.createElement('div');
-      itemEl.className = 'shop-item';
-
-      let actionBtnHtml = '';
-      if (!isOwned) {
-        const canAfford = state.points >= item.cost;
-        actionBtnHtml = `<button class="item-btn buy" ${!canAfford ? 'disabled' : ''} onclick="buyItem('${item.id}')">${item.cost} Pts 구매</button>`;
-      } else if (isEquipped) {
-        actionBtnHtml = `<button class="item-btn unequip" onclick="unequipItem()">착용 해제</button>`;
-      } else {
-        actionBtnHtml = `<button class="item-btn equip" onclick="equipItem('${item.id}')">착용 하기</button>`;
-      }
-
-      itemEl.innerHTML = `
-        <div class="shop-item-left">
-          <div class="shop-item-icon">${item.icon}</div>
-          <div class="shop-item-details">
-            <span class="shop-item-name">${item.name}</span>
-            <span class="shop-item-cost">🪙 ${item.cost} Pts</span>
-          </div>
-        </div>
-        ${actionBtnHtml}
-      `;
-      shopItemList.appendChild(itemEl);
-    });
-  }
-
-  window.buyItem = function(itemId) {
-    const item = SHOP_ITEMS.find(i => i.id === itemId);
-    if (!item) return;
-
-    if (state.points >= item.cost) {
-      state.points -= item.cost;
-      state.inventory.push(itemId);
-      state.equippedItem = itemId; // Auto equip on buy
-      saveState();
-      updateUI();
-      showToast(`✨ ${item.name}을(를) 구매하여 착용했습니다!`);
-      playChime();
-    } else {
-      showToast(`❌ 포인트가 부족합니다.`);
-    }
-  };
-
-  window.equipItem = function(itemId) {
-    state.equippedItem = itemId;
-    saveState();
-    updateUI();
-    showToast(`⚔️ 아이템을 착용했습니다.`);
-  };
-
-  window.unequipItem = function() {
-    state.equippedItem = null;
-    saveState();
-    updateUI();
-    showToast(`🛡️ 아이템 착용을 해제했습니다.`);
-  };
-
-  shopBtn.addEventListener('click', () => shopModal.classList.add('open'));
-  closeShopBtn.addEventListener('click', () => shopModal.classList.remove('open'));
-  shopModal.addEventListener('click', (e) => {
-    if (e.target === shopModal) shopModal.classList.remove('open');
-  });
-
-  // Timer Logic
-  let isRunning = false;
-  let isRestMode = false;
-  let timerInterval = null;
-  let remainingSeconds = parseInt(studyMinInput.value) * 60;
-  let elapsedSeconds = 0;
-
-  function formatTime(sec) {
-    const m = Math.floor(sec / 60).toString().padStart(2, '0');
-    const s = (sec % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
-  }
-
-  function updateTimerDisplay() {
-    timeDisplay.textContent = formatTime(remainingSeconds);
-  }
-
-  function startTimer() {
-    if (isRunning) {
-      clearInterval(timerInterval);
-      isRunning = false;
-      startBtn.textContent = '▶ Resume';
-      return;
-    }
-
-    isRunning = true;
-    startBtn.textContent = '⏸ Pause';
-
-    timerInterval = setInterval(() => {
-      remainingSeconds--;
-      elapsedSeconds++;
-      updateTimerDisplay();
-
-      if (elapsedSeconds % 60 === 0) {
-        if (!isRestMode) {
-          state.todayMinutes += 1;
-          addXp(3, true);
-          showToast("⚡ Focus 1 min complete! +3 XP");
-        } else {
-          addXp(1, true);
-          showToast("☕ Break 1 min complete! +1 XP");
-        }
-      }
-
-      if (remainingSeconds <= 0) {
-        clearInterval(timerInterval);
-        isRunning = false;
-        elapsedSeconds = 0;
-
-        if (!isRestMode) {
-          triggerConfetti();
-          isRestMode = true;
-          timerModeLbl.textContent = "☕ Break Session";
-          timerCircle.style.borderColor = "var(--accent)";
-          remainingSeconds = parseInt(restMinInput.value) * 60;
-          startBtn.textContent = '▶ Start Break';
-          showToast("🎉 Focus session completed! Take a rest.");
-          playChime();
-        } else {
-          isRestMode = false;
-          timerModeLbl.textContent = "Focus Session";
-          timerCircle.style.borderColor = "var(--primary-light)";
-          remainingSeconds = parseInt(studyMinInput.value) * 60;
-          startBtn.textContent = '▶ Start Studying';
-          showToast("⚡ Break time over! Ready to focus again?");
-          playChime();
-        }
-        updateTimerDisplay();
-      }
-    }, 1000);
-  }
-
-  function resetTimer() {
-    clearInterval(timerInterval);
-    isRunning = false;
-    isRestMode = false;
-    elapsedSeconds = 0;
-    timerModeLbl.textContent = "Focus Session";
-    timerCircle.style.borderColor = "var(--primary-light)";
-    startBtn.textContent = '▶ Start';
-    remainingSeconds = parseInt(studyMinInput.value) * 60;
-    updateTimerDisplay();
-  }
-
-  // Inputs change event
-  studyMinInput.addEventListener('change', () => {
-    if (!isRunning && !isRestMode) resetTimer();
-  });
-  restMinInput.addEventListener('change', () => {
-    if (!isRunning && isRestMode) {
-      remainingSeconds = parseInt(restMinInput.value) * 60;
-      updateTimerDisplay();
-    }
-  });
-
-  // Character selection
-  document.querySelectorAll('.char-option').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.character = btn.dataset.char;
-      saveState();
-      updateUI();
-    });
-  });
-
-  // Theme & Sound Toggle
-  themeToggleBtn.addEventListener('click', () => {
-    state.darkMode = !state.darkMode;
-    saveState();
-    updateUI();
-  });
-
-  soundToggleBtn.addEventListener('click', () => {
-    state.soundEnabled = !state.soundEnabled;
-    saveState();
-    updateUI();
-  });
-
-  resetDataBtn.addEventListener('click', () => {
-    if (confirm("Are you sure you want to reset all levels, items, and study data?")) {
-      localStorage.removeItem('study_quest_data');
-      location.reload();
-    }
-  });
-
-  // Todo operations
-  function renderTodos() {
-    todoList.innerHTML = '';
-    state.todos.forEach(todo => {
-      const li = document.createElement('li');
-      li.className = `todo-item ${todo.done ? 'done' : ''}`;
-      
-      const left = document.createElement('div');
-      left.className = 'todo-item-left';
-
-      const chk = document.createElement('div');
-      chk.className = 'custom-checkbox';
-      chk.textContent = todo.done ? '✓' : '';
-      chk.onclick = () => {
-        todo.done = !todo.done;
-        if (todo.done) addXp(10);
-        saveState();
-        updateUI();
-      };
-
-      const span = document.createElement('span');
-      span.textContent = todo.text;
-
-      left.appendChild(chk);
-      left.appendChild(span);
-
-      const delBtn = document.createElement('button');
-      delBtn.className = 'del-btn';
-      delBtn.textContent = '✕';
-      delBtn.onclick = () => {
-        state.todos = state.todos.filter(t => t.id !== todo.id);
-        saveState();
-        updateUI();
-      };
-
-      li.appendChild(left);
-      li.appendChild(delBtn);
-      todoList.appendChild(li);
-    });
-  }
-
-  todoForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = todoInput.value.trim();
-    if (text) {
-      state.todos.push({ id: Date.now(), text, done: false });
-      todoInput.value = '';
-      saveState();
-      updateUI();
-    }
-  });
-
-  startBtn.addEventListener('click', startTimer);
-  resetBtn.addEventListener('click', resetTimer);
-
-  // Confetti Animation Engine
-  function triggerConfetti() {
-    const canvas = document.getElementById('confettiCanvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const particles = [];
-    const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
-
-    for (let i = 0; i < 70; i++) {
-      particles.push({
-        x: canvas.width / 2,
-        y: canvas.height / 2 + 50,
-        vx: (Math.random() - 0.5) * 12,
-        vy: (Math.random() - 0.7) * 14,
-        size: Math.random() * 8 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rotation: Math.random() * 360,
-        rSpeed: (Math.random() - 0.5) * 10
-      });
-    }
-
-    let animationFrame;
-    function render() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      let alive = false;
-
-      particles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.3;
-        p.rotation += p.rSpeed;
-
-        if (p.y < canvas.height) alive = true;
-
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.rotation * Math.PI) / 180);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-        ctx.restore();
-      });
-
-      if (alive) {
-        animationFrame = requestAnimationFrame(render);
-      } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-    }
-    render();
-  }
-
-  // Initial setup
-  resetTimer();
-  updateUI();
-</script>
-</body>
-</html>
+    <div class="battle-arena">
+      <div class="fighter-box">
+        <div class="fighter-icon" id="myFighterIcon">👑</div>
+        <div style="font-size:12px; font-weight:700;">You</div>
+        <div class="fighter-hp-bar"><div class="fighter-hp-fill" id="myHpFill"></div></div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="fighter-box">
+        <div class="fighter-icon" id="enemyFighterIcon">🤖</div>
+        <div style="font-size:12px; font-weight:700;" id="enemyFighterName">Rival</div>
+        <div
